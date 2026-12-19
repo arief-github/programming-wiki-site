@@ -7,6 +7,7 @@ tags:
   - conform
   - zod
   - accessibility
+  - progressive-enhancement
 status: active
 created: 2026-12-20
 publish: true
@@ -88,7 +89,7 @@ __intent__=list/{"name":"images","operation":"remove","index":0}
 
 On the server, `parse` reads `__intent__`. If it is missing, the intent is `'submit'`. If it is a list intent, `parse` applies the operation to the submitted value and returns a submission with the new list.
 
-On the client, `useForm` catches the submit event first. For a list intent it calls `event.preventDefault()` and updates the list in the browser, so **no request is sent when JavaScript is running**. The server path only runs when JavaScript is off or has not loaded yet. Both paths give the same result, which is why the feature is progressively enhanced.
+On the client, `useForm` catches the submit event first. For a list intent it calls `event.preventDefault()` and updates the list in the browser, so **no request is sent when JavaScript is running**. The server path only runs when JavaScript is off or has not loaded yet. Both paths give the same result, which is why the feature is progressively enhanced (see [Progressive enhancement](#progressive-enhancement)).
 
 ---
 
@@ -279,6 +280,56 @@ The emoji alone reads badly: a screen reader announces "cross mark button" with 
 
 ---
 
+## Progressive enhancement
+
+**Progressive enhancement** means the core feature works with plain HTML and the server, and JavaScript only makes it nicer. JavaScript is an extra layer, not a requirement.
+
+| Layer        | Handled by                                     | If this layer fails                                |
+| ------------ | ---------------------------------------------- | -------------------------------------------------- |
+| Base         | `<form>`, intent buttons, Remix action         | Nothing to fall back to: this is the foundation    |
+| Enhancement  | Conform + React in the browser                 | The base layer takes over and the feature still works |
+
+### Why it matters here
+
+- **JavaScript is often not ready yet.** Few users turn JavaScript off, but many briefly run without it: the bundle is still loading on a slow network, a request fails or is blocked by an extension or proxy, or an error elsewhere stops React from hydrating. The HTML is already on screen and clickable. With intent buttons, a click on ❌ or ➕ in that moment still posts the form, and the server sends back the updated list.
+- **One source of truth.** `parse` applies the list change and runs the Zod schema on the server. The client runs the same schema only for faster feedback, so the two paths cannot drift apart, and the server never trusts the client blindly.
+- **Browser behavior for free.** Real `<form>` and `<button>` elements give Enter-to-submit, Tab order, screen reader labels, autofill and the back button with no extra code. The Enter-key bug in [step 3](#3-add-a-hidden-submit-button-first) comes from this behavior, and so does its fix: one HTML element, no key handler.
+- **Less code.** No `onClick` + `useState` to hold the list, no manual `fetch`, no hand-written loading and error state. The component renders what Conform gives it, and Remix sends the form.
+- **Still a modern experience.** With JavaScript, Conform updates the list in the browser with no request, validation is live, the image preview works, and Remix submits with `fetch` instead of a full page reload.
+
+### What only works with JavaScript
+
+These are accepted trade-offs, not bugs. The task itself, editing a note and managing its images, still works without JavaScript.
+
+- **Chosen files are lost after ➕ or ❌.** Browsers do not let the server pre-fill `<input type="file">`. Text fields (Title, Alt Text) come back through `lastSubmission`.
+- **No preview for a newly chosen image.** The preview is set by a React `onChange` handler.
+- **Saved images still show** in both cases, because their URL comes from the server-rendered `defaultValue`.
+
+### How to test it manually
+
+1. Run the app (`npm run dev`) and open the edit page of a note with at least one image.
+2. Open DevTools → **Network** and tick **Preserve log**.
+3. Run each scenario below twice: once normally, and once with JavaScript off (`Ctrl+Shift+P` in DevTools → **Disable JavaScript**, then reload). To mimic "JavaScript has not loaded yet" more closely, block the `/build/...` bundle with **Block request URL** instead.
+
+| # | Action                                   | JavaScript on                                      | JavaScript off                                          |
+| - | ---------------------------------------- | -------------------------------------------------- | ------------------------------------------------------- |
+| 1 | Click **➕ Image**                        | New slot appears at once, **no request**           | Document POST, page reloads, new slot appears           |
+| 2 | Click **❌** on image 2                   | Image 2 disappears, no request                     | POST, reload, image 2 gone, others keep their order     |
+| 3 | Edit Title and press **Enter**           | Note saved, redirect to the note                   | Same: POST, then redirect                               |
+| 4 | Click **Submit** in the toolbar          | Saved and redirected                               | Same                                                    |
+| 5 | Make Title invalid, then click **❌**     | Item still removed: validation does not block it   | Same, because of `formNoValidate`                       |
+
+What to check with JavaScript off:
+
+- **Payload.** Scenarios 1, 2 and 5 include a field like `__intent__: list/{"name":"images","operation":"remove","index":1}`. Scenarios 3 and 4 have no `__intent__`, so the server reads the intent as `submit`.
+- **Response.** A list intent returns **200** with the page rendered again (the `status: 'idle'` branch). A real submit returns a **302** redirect.
+
+With JavaScript on, list intents never reach the network because `useForm` calls `preventDefault()`. Real submits show up as `fetch` requests with `?_data=...` in the URL, meaning Remix sent them without a page reload.
+
+If both columns end in the same state for scenarios 1–5, the feature is progressively enhanced.
+
+---
+
 ## Technical decisions
 
 - **Buttons instead of `onClick` + `useState`.** Intent buttons are plain form submissions, so add and remove work before JavaScript loads. With JavaScript, Conform handles them in the browser and no request is sent.
@@ -294,3 +345,5 @@ The emoji alone reads badly: a screen reader announces "cross mark button" with 
 - [Conform: useFieldList](https://conform.guide/api/react#usefieldlist)
 - [HTML spec: implicit submission](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#implicit-submission)
 - [MDN: SubmitEvent.submitter](https://developer.mozilla.org/en-US/docs/Web/API/SubmitEvent/submitter)
+- [MDN: Progressive enhancement](https://developer.mozilla.org/en-US/docs/Glossary/Progressive_Enhancement)
+- [Remix: Progressive enhancement](https://remix.run/docs/en/main/discussion/progressive-enhancement)
