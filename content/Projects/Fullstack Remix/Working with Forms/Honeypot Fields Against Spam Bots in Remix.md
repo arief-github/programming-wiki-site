@@ -334,6 +334,7 @@ Use it together with:
 
 ## Related notes
 
+- [[CSRF Protection with Signed Cookies in Remix]]
 - [[Web Forms with Remix v2]]
 - [[Nested Fieldsets with Conform in Remix]]
 - [remix-utils: Form honeypot](https://github.com/sergiodxa/remix-utils#form-honeypot)
