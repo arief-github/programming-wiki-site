@@ -25,7 +25,7 @@ This post follows two commits from exercise `08.rate-limiting` of the Epic Web _
 | Commit    | Exercise           | What it does                                              |
 | --------- | ------------------ | --------------------------------------------------------- |
 | `8374aa1` | `01.problem.basic` | One limit for every request that reaches the middleware   |
-| `341110f` | `02.problem.tuned` | Three limits, chosen by request method and path           |
+| `43679d5` | `02.problem.tuned` | Three limits, chosen by request method and path           |
 
 ```mermaid
 graph LR
@@ -75,7 +75,7 @@ By default, a client is identified by its IP address (`req.ip`).
 
 **Why it goes here:** the middleware sits after `express.static` and before the Remix handler. Static files that are found are served first and don't use up the limit.
 
-## 2. Three limits (`341110f`)
+## 2. Three limits (`43679d5`)
 
 A thousand requests a minute is fine for reading pages, but far too many for a sign-up form. Writes also tend to cost more: validation, password hashing, database writes, emails.
 
@@ -106,9 +106,6 @@ const strongRateLimit = rateLimit({
 const generalRateLimit = rateLimit(rateLimitDefault)
 ```
 
-> [!note] The commit uses a lower number
-> In `341110f`, the strongest tier is `limit: 2`, which makes the 429 easy to trigger by hand. The exercise asks for `10 * limitMultiple`, as shown above. A fixed `2` also ignores `TESTING`, so it would block fast sign-up tests.
-
 A small middleware then picks the tier:
 
 ```ts
@@ -134,7 +131,7 @@ Each limiter also keeps its own count. Using up the sign-up limit doesn't stop t
 
 ## See it work
 
-I ran the same tier logic in a small Express app with the strongest limit set to 2:
+I ran the same tier logic in a small Express app with the strongest limit lowered to 2, so the 429 shows up quickly:
 
 | Request               | Status  | `RateLimit-Limit` | `RateLimit-Remaining` |
 | --------------------- | ------- | ----------------- | --------------------- |
