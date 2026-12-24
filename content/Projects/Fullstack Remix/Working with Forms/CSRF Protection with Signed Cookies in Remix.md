@@ -184,6 +184,7 @@ This also types the variable as `string`, so `.split(',')` works without `?.`. I
 
 ## Related notes
 
+- [[Rate Limiting Form Submissions in Remix with Express]]
 - [[Honeypot Fields Against Spam Bots in Remix]]
 - [[Web Forms with Remix v2]]
 - [remix-utils: CSRF](https://github.com/sergiodxa/remix-utils#csrf)
