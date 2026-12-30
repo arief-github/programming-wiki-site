@@ -198,5 +198,6 @@ Nest when the parent and children are created together. Keep them separate when 
 
 - [[Database Schema and Relationships with Prisma]]
 - [[Database Migrations with Prisma Migrate]]
+- [[Generating Seed Data with Faker and Prisma]]
 - [Prisma: seeding](https://www.prisma.io/docs/orm/prisma-migrate/workflows/seeding)
 - [Prisma: nested writes](https://www.prisma.io/docs/orm/v7/prisma-client/queries/relation-queries#nested-writes)

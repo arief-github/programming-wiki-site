@@ -212,6 +212,7 @@ Ask the question from both sides:
 
 - [[Database Migrations with Prisma Migrate]]
 - [[Seeding a Database with Prisma]]
+- [[Generating Seed Data with Faker and Prisma]]
 - [[File Upload with Multipart Forms in Remix]]
 - [Prisma: relations](https://www.prisma.io/docs/orm/prisma-schema/data-model/relations)
 - [Prisma: referential actions](https://www.prisma.io/docs/orm/prisma-schema/data-model/relations/referential-actions)

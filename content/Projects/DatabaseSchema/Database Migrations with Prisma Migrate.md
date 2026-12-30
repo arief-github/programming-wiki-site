@@ -178,6 +178,7 @@ On my copy of the old database, this kept the data, and `migrate deploy` then ha
 
 - [[Database Schema and Relationships with Prisma]]
 - [[Seeding a Database with Prisma]]
+- [[Generating Seed Data with Faker and Prisma]]
 - [Prisma Migrate: mental model](https://www.prisma.io/docs/orm/prisma-migrate/understanding-prisma-migrate/mental-model)
 - [Prisma: baselining a database](https://www.prisma.io/docs/orm/prisma-migrate/workflows/baselining)
 - [Epic Stack: database migrations](https://github.com/epicweb-dev/epic-stack/blob/main/docs/database.md#migrations)
